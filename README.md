@@ -264,6 +264,15 @@ git push --set-upstream origin add-my-first-test-bucket
 - **Keep the management account's root** as break-glass: make sure it has MFA, ideally two devices (e.g. an authenticator app and a passkey)
 
 
+## Audit logging and access analysis
+
+Terraform turns these on for the whole organization:
+
+- **CloudTrail** (`accounts/management/cloudtrail.tf`): one trail that records API activity in every account and region into an S3 bucket in the management account. The first trail's management events are free; you pay only for S3 storage
+- **IAM Access Analyzer** (`accounts/management/access_analyzer.tf`): lists resources that accounts outside the organization, or the public, can access. Free. Findings are in IAM → Access Analyzer; archive the expected ones, such as the GitHub OIDC roles
+
+To opt out of either, delete its file before `terraform apply`.
+
 ## Update README and setup local access
 
 This is it, now you can delete all the instructions above this one and use the below template for readme that this repository should have. Replace all the `<ACCOUNT_ID>`, `<ROOT_EMAIL>` and  `<YOUR_PROJECT>` with real values so that it's easier to refer to in the future. Also follow the below instructions to setup AWS CLI access to all the accounts via profiles

@@ -29,6 +29,7 @@ module "github_oidc_terraform_repo_role" {
 
 resource "aws_organizations_organization" "this" {
   aws_service_access_principals = [
+    "access-analyzer.amazonaws.com",
     "cloudtrail.amazonaws.com",
     "config.amazonaws.com",
     "iam.amazonaws.com"
