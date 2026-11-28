@@ -257,6 +257,13 @@ git push --set-upstream origin add-my-first-test-bucket
 - go to IAM and delete the `terraform-tmp` user manually created at the very start of this guide
 
 
+## Lock down sign-in
+
+- **Require MFA for SSO users:** in the management account go to IAM Identity Center → Settings → Authentication → Multi-factor authentication → Configure. Pick "Every time they sign in (always-on)", keep both MFA types, and "Require them to register an MFA device at sign in"
+- **Delete the dev and prod root credentials:** in the management account go to IAM → Root access management, select the dev account → Take privileged action → Delete root user credentials, and repeat for prod. Terraform has already enabled centralized root access, so root-only tasks in those accounts are done from here with a short-lived root session, and their root password can no longer be recovered by email
+- **Keep the management account's root** as break-glass: make sure it has MFA, ideally two devices (e.g. an authenticator app and a passkey)
+
+
 ## Update README and setup local access
 
 This is it, now you can delete all the instructions above this one and use the below template for readme that this repository should have. Replace all the `<ACCOUNT_ID>`, `<ROOT_EMAIL>` and  `<YOUR_PROJECT>` with real values so that it's easier to refer to in the future. Also follow the below instructions to setup AWS CLI access to all the accounts via profiles

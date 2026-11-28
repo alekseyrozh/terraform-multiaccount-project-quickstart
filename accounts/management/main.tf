@@ -30,9 +30,22 @@ module "github_oidc_terraform_repo_role" {
 resource "aws_organizations_organization" "this" {
   aws_service_access_principals = [
     "cloudtrail.amazonaws.com",
-    "config.amazonaws.com"
+    "config.amazonaws.com",
+    "iam.amazonaws.com"
   ]
   feature_set = "ALL"
+}
+
+# Centralized root access: member accounts can have their root credentials deleted
+# (IAM > Root access management > Take privileged action > Delete root user credentials),
+# and root-only tasks there are done from the management account with a short-lived root session.
+resource "aws_iam_organizations_features" "this" {
+  enabled_features = [
+    "RootCredentialsManagement",
+    "RootSessions",
+  ]
+
+  depends_on = [aws_organizations_organization.this]
 }
 
 resource "aws_organizations_organizational_unit" "workloads" {
