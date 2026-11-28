@@ -8,7 +8,7 @@ locals {
 
 resource "aws_identitystore_user" "all_users" {
   identity_store_id = local.identity_store_id
-  for_each = local.users
+  for_each          = local.users
 
   display_name = each.value.display_name
   user_name    = each.value.user_name
@@ -19,7 +19,8 @@ resource "aws_identitystore_user" "all_users" {
   }
 
   emails {
-    value = each.value.email
+    value   = each.value.email
+    primary = true # without it Identity Center treats the user as having no email (no verification or password-reset emails)
   }
 }
 
@@ -29,7 +30,7 @@ resource "aws_identitystore_group" "developers" {
   identity_store_id = local.identity_store_id
 }
 resource "aws_identitystore_group_membership" "developers_memebership" {
-  for_each = { for user in aws_identitystore_user.all_users: user.user_name => user if contains([for u in local.developers: u.user_name], user.user_name)}
+  for_each = { for user in aws_identitystore_user.all_users : user.user_name => user if contains([for u in local.developers : u.user_name], user.user_name) }
 
   identity_store_id = local.identity_store_id
   group_id          = aws_identitystore_group.developers.group_id
@@ -42,7 +43,7 @@ resource "aws_identitystore_group" "prod_admins" {
   identity_store_id = local.identity_store_id
 }
 resource "aws_identitystore_group_membership" "prod_admins_memebership" {
-  for_each = { for user in aws_identitystore_user.all_users: user.user_name => user if contains([for u in local.prod_admins: u.user_name], user.user_name)}
+  for_each = { for user in aws_identitystore_user.all_users : user.user_name => user if contains([for u in local.prod_admins : u.user_name], user.user_name) }
 
   identity_store_id = local.identity_store_id
   group_id          = aws_identitystore_group.prod_admins.group_id
