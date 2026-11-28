@@ -33,7 +33,8 @@ resource "aws_organizations_organization" "this" {
     "config.amazonaws.com",
     "iam.amazonaws.com"
   ]
-  feature_set = "ALL"
+  enabled_policy_types = ["SERVICE_CONTROL_POLICY"]
+  feature_set          = "ALL"
 }
 
 # Centralized root access: member accounts can have their root credentials deleted
