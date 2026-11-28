@@ -1,91 +1,10 @@
-# This is a place to fine grain the permissions for a terraform role that is assumed by terraform repo
-#  we need this role to have permissions to assume corresponding roles in management account
-#  we also need to give the repo permissions to manage the state (s3)
-#  and we might want to make adding changes to management account, so the permissions for that should be defined here
-
-
-# If you are sick or fine graining permissions, just uncomment the code snippet below and remove everything else
-
-# resource "aws_iam_role_policy_attachment" "allow_readonly_all" {
-#   role       = module.github_oidc_terraform_repo_role.name
-#   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
-# }
-
-
-# Allow assuming corresponding roles in member AWS accounts
-resource "aws_iam_role_policy_attachment" "allow_assuming_terraform_repo_roles" {
+# Permissions for the role GitHub Actions in the terraform repo uses in the management account.
+#
+# It gets AdministratorAccess: Terraform here manages IAM, SSO, the organization (SCPs, trails, ...)
+# and its own state, and any role that can manage IAM can grant itself anything anyway.
+# What protects it is who can assume it: only GitHub Actions in the terraform repo (see modules/github_oidc_role).
+# It also assumes the terraform roles in the member accounts (dev, prod), which are admin there.
+resource "aws_iam_role_policy_attachment" "admin" {
   role       = module.github_oidc_terraform_repo_role.name
-  policy_arn = aws_iam_policy.allow_assuming_terraform_repo_roles.arn
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
-resource "aws_iam_policy" "allow_assuming_terraform_repo_roles" {
-  name   = "allow-${var.terraform_repo}-repo-assuming-terraform-repo-roles-in-member-accounts"
-  policy = data.aws_iam_policy_document.allow_assuming_terraform_repo_roles.json
-}
-data "aws_iam_policy_document" "allow_assuming_terraform_repo_roles" {
-  statement {
-    actions = [
-      "sts:AssumeRole"
-    ]
-    effect    = "Allow"
-    resources = var.roles_terraform_repo_can_assume
-  }
-}
-
-
-# Allow reading all resources so that terraform can plan
-resource "aws_iam_role_policy_attachment" "allow_readonly_all" {
-  role       = module.github_oidc_terraform_repo_role.name
-  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
-}
-
-# Terraform state lives in management account, so we need permissions to change it
-# full readonly access is already granted, so some permissions from guide below are ommited
-# refer to https://developer.hashicorp.com/terraform/language/settings/backends/s3
-resource "aws_iam_role_policy_attachment" "allow_changing_terraform_state" {
-  role       = module.github_oidc_terraform_repo_role.name
-  policy_arn = aws_iam_policy.allow_changing_terraform_state.arn
-}
-resource "aws_iam_policy" "allow_changing_terraform_state" {
-  name   = "allow-changing-terraform-state"
-  policy = data.aws_iam_policy_document.allow_changing_terraform_state.json
-}
-data "aws_iam_policy_document" "allow_changing_terraform_state" {
-  statement {
-    actions = [
-      "s3:PutObject",
-      "s3:DeleteObject"
-    ]
-    effect    = "Allow"
-    resources = ["arn:aws:s3:::${var.terraform_state.bucket_name}/${var.terraform_state.path}"]
-  }
-
-  # S3 native locking (use_lockfile) writes a lock file next to the state
-  statement {
-    actions = [
-      "s3:PutObject",
-      "s3:DeleteObject"
-    ]
-    effect    = "Allow"
-    resources = ["arn:aws:s3:::${var.terraform_state.bucket_name}/${var.terraform_state.path}.tflock"]
-  }
-
-  # Manage the state bucket's encryption (backend/main.tf)
-  statement {
-    actions   = ["s3:PutEncryptionConfiguration"]
-    effect    = "Allow"
-    resources = ["arn:aws:s3:::${var.terraform_state.bucket_name}"]
-  }
-}
-
-# Allow modifying IAM to have control over users and policies
-resource "aws_iam_role_policy_attachment" "allow_full_iam_access" {
-  role       = module.github_oidc_terraform_repo_role.name
-  policy_arn = "arn:aws:iam::aws:policy/IAMFullAccess"
-}
-
-# Allow terraform to manage sso users, groups, permission sets and account assignments (modules/sso)
-resource "aws_iam_role_policy_attachment" "allow_managing_sso" {
-  role       = module.github_oidc_terraform_repo_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AWSSSOMasterAccountAdministrator"
-}
-
