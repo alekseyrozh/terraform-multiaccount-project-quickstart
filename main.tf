@@ -118,3 +118,14 @@ module "prod_account" {
 #   prod_account_id       = module.prod_account.id
 #   other_account_ids     = [module.dev_account.id]
 # }
+
+# Org-wide audit trail and external access findings. Comment out either module to opt out.
+module "org_cloudtrail" {
+  source     = "./modules/org_cloudtrail"
+  depends_on = [module.management_account]
+}
+
+module "org_access_analyzer" {
+  source     = "./modules/org_access_analyzer"
+  depends_on = [module.management_account]
+}

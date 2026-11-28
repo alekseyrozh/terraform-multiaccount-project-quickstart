@@ -1,11 +1,13 @@
 # One CloudTrail trail for the whole organization: every account, every region, into one bucket in mgmt.
 
+data "aws_caller_identity" "current" {}
+data "aws_organizations_organization" "current" {}
 data "aws_region" "current" {}
 
 locals {
   org_trail_name   = "org-trail"
   org_trail_bucket = "org-cloudtrail-${data.aws_caller_identity.current.account_id}"
-  org_trail_arn    = "arn:aws:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/${local.org_trail_name}"
+  org_trail_arn    = "arn:aws:cloudtrail:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:trail/${local.org_trail_name}"
 }
 
 # New S3 buckets block public access and encrypt with SSE-S3 by default
@@ -66,7 +68,7 @@ data "aws_iam_policy_document" "org_trail_bucket" {
     sid       = "AWSCloudTrailOrganizationWrite20150319"
     effect    = "Allow"
     actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.org_trail.arn}/AWSLogs/${aws_organizations_organization.this.id}/*"]
+    resources = ["${aws_s3_bucket.org_trail.arn}/AWSLogs/${data.aws_organizations_organization.current.id}/*"]
 
     principals {
       type        = "Service"

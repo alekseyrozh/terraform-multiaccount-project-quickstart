@@ -266,12 +266,12 @@ git push --set-upstream origin add-my-first-test-bucket
 
 ## Audit logging and access analysis
 
-Terraform turns these on for the whole organization:
+Terraform turns these on for the whole organization from the management account:
 
-- **CloudTrail** (`accounts/management/cloudtrail.tf`): one trail that records API activity in every account and region into an S3 bucket in the management account. The first trail's management events are free; you pay only for S3 storage
-- **IAM Access Analyzer** (`accounts/management/access_analyzer.tf`): lists resources that accounts outside the organization, or the public, can access. Free. Findings are in IAM → Access Analyzer; archive the expected ones, such as the GitHub OIDC roles
+- **CloudTrail** (`modules/org_cloudtrail`): one trail that records API activity in every account and region into an S3 bucket in the management account. The first trail's management events are free; you pay only for S3 storage
+- **IAM Access Analyzer** (`modules/org_access_analyzer`): lists resources that accounts outside the organization, or the public, can access. Free. Findings are in IAM → Access Analyzer; archive the expected ones, such as the GitHub OIDC roles
 
-To opt out of either, delete its file before `terraform apply`.
+To opt out of either, comment out its module at the bottom of `./main.tf` before `terraform apply`.
 
 ## Update README and setup local access
 
