@@ -18,13 +18,3 @@ variable "terraform_repo_role_name" {
 variable "roles_app_repo_can_assume" {
   type = list(string)
 }
-variable "roles_terraform_repo_can_assume" {
-  type = list(string)
-}
-
-variable "terraform_state" {
-  type = object({
-    bucket_name = string
-    path        = string
-  })
-}

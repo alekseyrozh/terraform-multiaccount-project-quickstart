@@ -70,15 +70,6 @@ module "management_account" {
   ]
 
   terraform_repo_role_name = local.terraform_repo_role_name
-  roles_terraform_repo_can_assume = [
-    module.dev_account.terraform_repo_role_arn,
-    module.prod_account.terraform_repo_role_arn
-  ]
-
-  terraform_state = {
-    bucket_name = local.terraform_state_bucket_name
-    path        = local.terraform_state_path
-  }
 }
 
 module "dev_account" {
