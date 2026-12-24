@@ -46,16 +46,24 @@ You need to have Terraform CLI installed locally, preferrably via tfenv.
 
 - Go to IAM and manually create a new `terraform-tmp` user, give  it administrator access permissions and create programmatic access keys
 
-- Create a new aws credentials profile locally in `~/.aws/credentials` like this:
-```
+Store the temporary keys in `~/.aws/credentials`. Keep any existing profiles in both files.
+
+```ini
 [myproject-tmp]
 aws_access_key_id = <access key id>
 aws_secret_access_key = <secret access key>
-region = <region>
 ```
 
-* Check credentials are configured correctly by executing
+Set the region for the same profile in `~/.aws/config`.
+
+```ini
+[profile myproject-tmp]
+region = <YOUR_AWS_REGION>
 ```
+
+Verify that the temporary profile points to the management account.
+
+```sh
 AWS_PROFILE=myproject-tmp aws sts get-caller-identity
 ```
 
@@ -255,6 +263,7 @@ git push --set-upstream origin add-my-first-test-bucket
 - go to SSO login link previosly noted and login to the management account
 
 - go to IAM and delete the `terraform-tmp` user manually created at the very start of this guide
+- Remove `[myproject-tmp]` from `~/.aws/credentials` and `[profile myproject-tmp]` from `~/.aws/config`. Leave other profiles in place.
 
 
 ## Lock down sign-in
@@ -302,46 +311,49 @@ AWS prod account ID:
 https://<YOUR_PROJECT>.awsapps.com/start
 
 
-### Setup local access to AWS
-Add this to `~/.aws/config`
-```
+### Set up local AWS access
+
+With AWS CLI v2, add the shared SSO session and dev profile to `~/.aws/config`. Include the prod and management profiles only if you need them.
+
+Replace the project name and account IDs. Use your IAM Identity Center region for `sso_region` and the region where you work for `region`. Set `sso_role_name` to the permission set assigned to you in each account.
+
+```ini
 [sso-session <YOUR_PROJECT>]
 sso_region = eu-central-1
 sso_start_url = https://<YOUR_PROJECT>.awsapps.com/start
 sso_registration_scopes = sso:account:access
-```
 
-Add this to `~/.aws/credentials`
-```
-; this profile is enough for doing dev stuff
-
-[<YOUR_PROJECT>-dev]
+[profile <YOUR_PROJECT>-dev]
 sso_session = <YOUR_PROJECT>
 sso_account_id = <DEV_AWS_ACCOUNT_ID>
 sso_role_name = AdministratorAccess
+region = eu-central-1
 
-
-; don't add this, unless you really need it
-
-[<YOUR_PROJECT>-prod]
+# Optional production access
+[profile <YOUR_PROJECT>-prod]
 sso_session = <YOUR_PROJECT>
 sso_account_id = <PROD_AWS_ACCOUNT_ID>
 sso_role_name = AdministratorAccess
+region = eu-central-1
 
-
-; don't add this, unless you really need it
-
-[<YOUR_PROJECT>-management]
+# Optional management access
+[profile <YOUR_PROJECT>-management]
 sso_session = <YOUR_PROJECT>
 sso_account_id = <MANAGEMENT_AWS_ACCOUNT_ID>
 sso_role_name = AdministratorAccess
+region = eu-central-1
 ```
 
+SSO needs no entries in `~/.aws/credentials`. If your SSO profiles are already there, move those sections to `~/.aws/config` and change each heading from `[name]` to `[profile name]`. Leave unrelated access keys in place.
 
-And then execute, which should redirect you to the browser login, this command might need to be repeated every time the login expires
-```
+Sign in once for the shared session and verify your dev account and role. Replace `<YOUR_PROJECT>` in both commands.
+
+```sh
 aws sso login --sso-session <YOUR_PROJECT>
+aws sts get-caller-identity --profile <YOUR_PROJECT>-dev
 ```
+
+Repeat the login command when the session expires.
 
 # How to make terraform changes
 
