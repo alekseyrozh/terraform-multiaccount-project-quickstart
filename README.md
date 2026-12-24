@@ -336,15 +336,12 @@ sso_account_id = <PROD_AWS_ACCOUNT_ID>
 sso_role_name = AdministratorAccess
 region = eu-central-1
 
-# Optional management access
 [profile <YOUR_PROJECT>-management]
 sso_session = <YOUR_PROJECT>
 sso_account_id = <MANAGEMENT_AWS_ACCOUNT_ID>
 sso_role_name = AdministratorAccess
 region = eu-central-1
 ```
-
-SSO needs no entries in `~/.aws/credentials`. If your SSO profiles are already there, move those sections to `~/.aws/config` and change each heading from `[name]` to `[profile name]`. Leave unrelated access keys in place.
 
 Sign in once for the shared session and verify your dev account and role. Replace `<YOUR_PROJECT>` in both commands.
 
